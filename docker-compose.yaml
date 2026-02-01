@@ -1,0 +1,29 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:15
+    container_name: netflix-db
+    restart: always
+    environment:
+      POSTGRES_DB: netflix
+      POSTGRES_USER: netflix_user
+      POSTGRES_PASSWORD: netflix_pass
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  backend:
+    build: .
+    container_name: netflix-backend
+    restart: always
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgresql://netflix_user:netflix_pass@db:5432/netflix
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+
+volumes:
+  pgdata:
